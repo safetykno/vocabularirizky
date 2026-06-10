@@ -47,7 +47,7 @@
   /* Level cards */
   .level-card { background: white; border-radius: 20px; padding: 16px 18px; margin-bottom: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 2px solid; cursor: pointer; position: relative; overflow: hidden; transition: transform 0.1s; }
   .level-card:active { transform: scale(0.98); }
-  .level-card.locked { background: #F5F5F5; box-shadow: none; border-color: #E0E0E0 !important; opacity: 0.5; cursor: not-allowed; }
+
   .level-top-bar { position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: 20px 20px 0 0; }
   .level-inner { display: flex; align-items: center; gap: 12px; }
   .level-emoji { width: 48px; height: 48px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
@@ -2241,27 +2241,25 @@ function renderLevels() {
   const list = document.getElementById('levels-list');
   list.innerHTML = '';
   ALL_DATA[cat].forEach((lv, i) => {
-    const locked = i > 0 && state.levelScores[cat + '-' + (i-1)] === undefined;
     const score = state.levelScores[cat + '-' + i];
     const stars = score === undefined ? 0 : score >= 90 ? 3 : score >= 70 ? 2 : 1;
 
     const card = document.createElement('div');
-    card.className = 'level-card' + (locked ? ' locked' : '');
-    card.style.borderColor = locked ? '#E0E0E0' : (score !== undefined ? cfg.color : '#EFEFEF');
+    card.className = 'level-card';
+    card.style.borderColor = score !== undefined ? cfg.color : '#EFEFEF';
 
     let rightHtml = '';
-    if (locked) rightHtml = '<span style="font-size:12px;color:#bbb">🔒</span>';
-    else if (score !== undefined) rightHtml = '<div class="level-score" style="color:' + cfg.color + '">' + score + '%</div><div class="level-stars">' + (score !== undefined ? '⭐'.repeat(stars) + '☆'.repeat(3-stars) : '') + '</div>';
+    if (score !== undefined) rightHtml = '<div class="level-score" style="color:' + cfg.color + '">' + score + '%</div><div class="level-stars">' + '⭐'.repeat(stars) + '☆'.repeat(3-stars) + '</div>';
     else rightHtml = '<button class="level-btn" style="background:' + cfg.color + '">MULAI</button>';
 
-    card.innerHTML = (score !== undefined && !locked ? '<div class="level-top-bar" style="background:' + cfg.color + '"></div>' : '') +
+    card.innerHTML = (score !== undefined ? '<div class="level-top-bar" style="background:' + cfg.color + '"></div>' : '') +
       '<div class="level-inner">' +
       '<div class="level-emoji" style="background:' + cfg.light + '">' + lv.theme.split(' ')[0] + '</div>' +
       '<div class="level-info"><div class="level-title">Level ' + (i+1) + ': ' + lv.title + '</div><div class="level-subtitle">30 soal • EN → ID</div></div>' +
       '<div class="level-right">' + rightHtml + '</div>' +
       '</div>';
 
-    if (!locked) card.onclick = () => startQuiz(cat, i);
+    card.onclick = () => startQuiz(cat, i);
     list.appendChild(card);
   });
 }
